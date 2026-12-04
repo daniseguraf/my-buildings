@@ -243,7 +243,7 @@ export class BuildingsService {
     return {
       images: {
         where: { deletedAt: null },
-        select: { id: true, url: true },
+        select: { id: true, url: true, publicId: true },
       },
     }
   }
