@@ -11,28 +11,48 @@ import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client'
 import { UserRole } from 'generated/prisma/enums'
 import { PaginationDto } from 'src/common/dtos/pagination.dto'
 import { FindAllBuildingsResponse } from 'src/common/types/buildings-response.types'
+import { FilesService } from 'src/files/files.service'
 
 @Injectable()
 export class BuildingsService {
-  constructor(private readonly prismaService: PrismaService) {}
+  constructor(
+    private readonly prismaService: PrismaService,
+    private readonly filesService: FilesService
+  ) {}
 
-  async create(createBuildingDto: CreateBuildingDto, userId: number) {
+  async create(
+    createBuildingDto: CreateBuildingDto,
+    files: Express.Multer.File[],
+    userId: number
+  ) {
+    const uploadedImages = await this.filesService.uploadImages(files)
+    const { images, ...buildingData } = createBuildingDto
+
     try {
       return await this.prismaService.building.create({
         data: {
-          ...createBuildingDto,
+          ...buildingData,
           managerId: userId,
-          images: {
-            createMany: {
-              data:
-                createBuildingDto.images?.map(image => ({ url: image })) ?? [],
+          ...(uploadedImages.length > 0 && {
+            images: {
+              createMany: {
+                data: uploadedImages.map(image => ({
+                  url: image.url,
+                  publicId: image.publicId,
+                })),
+              },
             },
-          },
+          }),
         },
         include: this.setImages(),
       })
     } catch (error) {
       console.log(error)
+
+      await this.filesService.deleteImages(
+        uploadedImages.map(image => image.publicId)
+      )
+
       if (error instanceof PrismaClientKnownRequestError) {
         // P2002: Unique constraint violation
         if (error.code === 'P2002') {
@@ -133,31 +153,11 @@ export class BuildingsService {
     const { images, ...buildingData } = updateBuildingDto
 
     try {
-      if (images === undefined) {
-        return await this.prismaService.building.update({
-          where: { id },
-          data: buildingData,
-          omit: this.removeDateFields(),
-          include: this.setImages(),
-        })
-      }
-
-      return await this.prismaService.$transaction(async tx => {
-        const imagesPayload = {
-          deleteMany: { deletedAt: null },
-          ...(images.length > 0 && {
-            create: images.map(url => ({ url })),
-          }),
-        }
-        return tx.building.update({
-          where: { id },
-          data: {
-            ...buildingData,
-            images: imagesPayload,
-          },
-          omit: this.removeDateFields(),
-          include: this.setImages(),
-        })
+      return await this.prismaService.building.update({
+        where: { id },
+        data: buildingData,
+        omit: this.removeDateFields(),
+        include: this.setImages(),
       })
     } catch (error) {
       if (error instanceof PrismaClientKnownRequestError) {

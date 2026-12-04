@@ -8,27 +8,29 @@
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/CreateBuildingDto"
+                "type": "object",
+                "required": [
+                  "building"
+                ],
+                "properties": {
+                  "building": {
+                    "type": "string"
+                  },
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
               }
             }
           }
         },
         "responses": {
-          "201": {
-            "description": "The building has been successfully created.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Building"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request"
-          },
           "401": {
             "description": "Unauthorized"
           }
@@ -38,7 +40,6 @@
             "bearer": []
           }
         ],
-        "summary": "Create a new building",
         "tags": [
           "Buildings"
         ]
@@ -693,106 +694,6 @@
   "servers": [],
   "components": {
     "schemas": {
-      "CreateBuildingDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "Main Building",
-            "description": "Building name"
-          },
-          "description": {
-            "type": "string",
-            "example": "New building in the city",
-            "description": "Building description"
-          },
-          "yearBuilt": {
-            "type": "number",
-            "example": 2020,
-            "description": "Year built"
-          },
-          "propertyType": {
-            "type": "string",
-            "example": "RESIDENTIAL",
-            "description": "Property type",
-            "enum": [
-              "RESIDENTIAL",
-              "COMMERCIAL",
-              "MIXED"
-            ]
-          },
-          "address": {
-            "type": "string",
-            "example": "Main Street",
-            "description": "Building address"
-          },
-          "district": {
-            "type": "string",
-            "example": "Main District",
-            "description": "Building district"
-          },
-          "city": {
-            "type": "string",
-            "example": "Main City",
-            "description": "Building city"
-          },
-          "province": {
-            "type": "string",
-            "example": "Main Province",
-            "description": "Building province"
-          },
-          "postalCode": {
-            "type": "string",
-            "example": "15001",
-            "description": "Building postal code"
-          },
-          "floors": {
-            "type": "number",
-            "example": 10,
-            "description": "Number of floors"
-          },
-          "phoneNumber": {
-            "type": "string",
-            "example": "+51 987 654 321",
-            "description": "Building phone number"
-          },
-          "email": {
-            "type": "string",
-            "example": "contact@building.com",
-            "description": "Building email"
-          },
-          "amenities": {
-            "type": "array",
-            "example": [
-              "ELEVATOR",
-              "PARKING"
-            ],
-            "description": "Building amenities",
-            "items": {
-              "type": "string",
-              "enum": [
-                "PARKING",
-                "SECURITY_24_7",
-                "ELEVATOR",
-                "WHEELCHAIR_ACCESS",
-                "WHEELCHAIR_LIFT",
-                "FIRE_ALARM",
-                "CAMERAS"
-              ]
-            }
-          }
-        },
-        "required": [
-          "name",
-          "yearBuilt",
-          "propertyType",
-          "address",
-          "district",
-          "city",
-          "province",
-          "floors"
-        ]
-      },
       "Building": {
         "type": "object",
         "properties": {}

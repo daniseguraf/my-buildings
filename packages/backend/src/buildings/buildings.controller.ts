@@ -9,14 +9,18 @@ import {
   ParseIntPipe,
   BadRequestException,
   Query,
+  UseInterceptors,
+  ParseFilePipe,
+  MaxFileSizeValidator,
+  FileTypeValidator,
+  UploadedFiles,
 } from '@nestjs/common'
 import { BuildingsService } from './buildings.service'
 import { CreateBuildingDto } from './dto/create-building.dto'
 import { UpdateBuildingDto } from './dto/update-building.dto'
-import { ApiTags } from '@nestjs/swagger'
+import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger'
 import { Building } from 'src/buildings/entities/building.entity'
 import {
-  ApiCreateOperation,
   ApiDeleteOperation,
   ApiFindAllOperation,
   ApiFindOneOperation,
@@ -26,6 +30,8 @@ import { Auth } from 'src/auth/decorators/auth.decorator'
 import { UserRole } from 'generated/prisma/client'
 import { GetUser } from 'src/common/decorators/get-user.decorator'
 import { PaginationDto } from 'src/common/dtos/pagination.dto'
+import { FilesInterceptor } from '@nestjs/platform-express'
+import { ParseBuildingBodyInterceptor } from 'src/buildings/interceptors/parse-building-body.interceptor'
 
 @ApiTags('Buildings')
 @Controller('buildings')
@@ -34,12 +40,36 @@ export class BuildingsController {
 
   @Post()
   @Auth(UserRole.ADMIN, UserRole.MANAGER)
-  @ApiCreateOperation('Create a new building', 'building', Building)
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['building'],
+      properties: {
+        building: { type: 'string' },
+        images: {
+          type: 'array',
+          items: { type: 'string', format: 'binary' },
+        },
+      },
+    },
+  })
+  @UseInterceptors(FilesInterceptor('images', 3), ParseBuildingBodyInterceptor)
   create(
     @Body() createBuildingDto: CreateBuildingDto,
+    @UploadedFiles(
+      new ParseFilePipe({
+        fileIsRequired: false,
+        validators: [
+          new MaxFileSizeValidator({ maxSize: 1024 * 1024 * 4 }),
+          new FileTypeValidator({ fileType: /^image\/(jpeg|png)$/ }),
+        ],
+      })
+    )
+    files: Express.Multer.File[] = [],
     @GetUser('id') userId: number
   ) {
-    return this.buildingsService.create(createBuildingDto, userId)
+    return this.buildingsService.create(createBuildingDto, files, userId)
   }
 
   @Get()

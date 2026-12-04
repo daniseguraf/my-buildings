@@ -117,6 +117,7 @@ export type BuildingImage = {
   buildingId: number
   building?: Building
   url: string
+  publicId: string
   createdAt: Date
   updatedAt: Date
   deletedAt: Date | null
