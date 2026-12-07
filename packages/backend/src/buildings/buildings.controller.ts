@@ -13,7 +13,7 @@ import {
   ParseFilePipe,
   MaxFileSizeValidator,
   FileTypeValidator,
-  UploadedFiles,
+  UploadedFile,
 } from '@nestjs/common'
 import { BuildingsService } from './buildings.service'
 import { CreateBuildingDto } from './dto/create-building.dto'
@@ -30,7 +30,7 @@ import { Auth } from 'src/auth/decorators/auth.decorator'
 import { UserRole } from 'generated/prisma/client'
 import { GetUser } from 'src/common/decorators/get-user.decorator'
 import { PaginationDto } from 'src/common/dtos/pagination.dto'
-import { FilesInterceptor } from '@nestjs/platform-express'
+import { FileInterceptor } from '@nestjs/platform-express'
 import { ParseBuildingBodyInterceptor } from 'src/buildings/interceptors/parse-building-body.interceptor'
 
 @ApiTags('Buildings')
@@ -47,29 +47,29 @@ export class BuildingsController {
       required: ['building'],
       properties: {
         building: { type: 'string' },
-        images: {
-          type: 'array',
-          items: { type: 'string', format: 'binary' },
+        image: {
+          type: 'string',
+          format: 'binary',
         },
       },
     },
   })
-  @UseInterceptors(FilesInterceptor('images', 3), ParseBuildingBodyInterceptor)
+  @UseInterceptors(FileInterceptor('image'), ParseBuildingBodyInterceptor)
   create(
     @Body() createBuildingDto: CreateBuildingDto,
-    @UploadedFiles(
+    @UploadedFile(
       new ParseFilePipe({
         fileIsRequired: false,
         validators: [
           new MaxFileSizeValidator({ maxSize: 1024 * 1024 * 4 }),
-          new FileTypeValidator({ fileType: /^image\/(jpeg|png)$/ }),
+          new FileTypeValidator({ fileType: /^image\/(jpeg|png|webp)$/ }),
         ],
       })
     )
-    files: Express.Multer.File[] = [],
+    image: Express.Multer.File | undefined,
     @GetUser('id') userId: number
   ) {
-    return this.buildingsService.create(createBuildingDto, files, userId)
+    return this.buildingsService.create(createBuildingDto, image, userId)
   }
 
   @Get()

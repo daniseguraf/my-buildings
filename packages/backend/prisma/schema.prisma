@@ -41,14 +41,14 @@ model Building {
   commonAreas  CommonArea[]
   amenities    Amenities[] @default([])
   residents    User[]       @relation("BuildingResident")
-  images       BuildingImage[]
+  image        BuildingImage?
 
   @@map("buildings")
 }
 
 model BuildingImage {
   id           Int          @id @default(autoincrement())
-  buildingId   Int          @map("building_id")
+  buildingId   Int          @map("building_id") @unique
   building     Building     @relation(fields: [buildingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   url          String       @map("url")
   publicId   String    @map("public_id")
@@ -104,6 +104,7 @@ model CommonAreaImage {
   commonAreaId Int          @map("common_area_id")
   commonArea   CommonArea   @relation(fields: [commonAreaId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   url          String       @map("url")
+  publicId     String       @map("public_id")
   createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt    DateTime?    @map("deleted_at") @db.Timestamptz(3)

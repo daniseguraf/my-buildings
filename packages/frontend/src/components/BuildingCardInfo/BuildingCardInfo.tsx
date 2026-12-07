@@ -1,12 +1,13 @@
 import type { BuildingCardInfoProps } from '@components/BuildingCardInfo/BuildingCardInfo.types'
 import { getTypeColor } from '@features/buildings/helpers/getTypeColor.helpers'
-import { Text, Title } from '@mantine/core'
+import { Grid, Image, Text, Title } from '@mantine/core'
 
 import { Badge, Group, Paper, Stack } from '@mantine/core'
 import { MapPinIcon } from '@phosphor-icons/react'
 
 export const BuildingCardInfo = ({
   id,
+  image,
   propertyType,
   isActive,
   name,
@@ -18,34 +19,46 @@ export const BuildingCardInfo = ({
 }: BuildingCardInfoProps) => {
   return (
     <Paper shadow="md" radius="md" withBorder mb="xl" p="lg">
-      <Stack gap={4}>
-        <Group gap={8}>
-          <Badge variant="default" size="md">
-            ID: {id}
-          </Badge>
-          <Badge color={getTypeColor(propertyType)} variant="light" size="md">
-            {propertyType}
-          </Badge>
-          <Badge color={isActive ? 'green' : 'red'} variant="dot" size="md">
-            {isActive ? 'Active' : 'Inactive'}
-          </Badge>
-        </Group>
+      <Grid>
+        <Grid.Col span={7}>
+          <Stack gap={4}>
+            <Group gap={8}>
+              <Badge variant="default" size="md">
+                ID: {id}
+              </Badge>
+              <Badge
+                color={getTypeColor(propertyType)}
+                variant="light"
+                size="md"
+              >
+                {propertyType}
+              </Badge>
+              <Badge color={isActive ? 'green' : 'red'} variant="dot" size="md">
+                {isActive ? 'Active' : 'Inactive'}
+              </Badge>
+            </Group>
 
-        <Title order={1} size="h2" mb={4}>
-          {name}
-        </Title>
+            <Title order={1} size="h2" mb={4}>
+              {name}
+            </Title>
 
-        <Group gap={4}>
-          <MapPinIcon size={16} />
-          <Text c="dimmed">
-            {address}, {district} - {city}, {province}
+            <Group gap={4}>
+              <MapPinIcon size={16} />
+              <Text c="dimmed">
+                {address}, {district} - {city}, {province}
+              </Text>
+            </Group>
+          </Stack>
+
+          <Text c="dimmed" mt={12}>
+            {description}
           </Text>
-        </Group>
-      </Stack>
+        </Grid.Col>
 
-      <Text c="dimmed" mt={12}>
-        {description}
-      </Text>
+        <Grid.Col span={5}>
+          <Image radius="md" src={image} />
+        </Grid.Col>
+      </Grid>
     </Paper>
   )
 }

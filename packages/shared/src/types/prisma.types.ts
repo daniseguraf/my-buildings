@@ -109,7 +109,7 @@ export type Building = {
   commonAreas?: CommonArea[]
   amenities: Amenities[]
   residents?: User[]
-  images?: BuildingImage[]
+  image?: BuildingImage | null
 }
 
 export type BuildingImage = {
@@ -163,6 +163,7 @@ export type CommonAreaImage = {
   commonAreaId: number
   commonArea?: CommonArea
   url: string
+  publicId: string
   createdAt: Date
   updatedAt: Date
   deletedAt: Date | null

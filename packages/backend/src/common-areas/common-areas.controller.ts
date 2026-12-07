@@ -12,6 +12,8 @@ import { CreateCommonAreaDto } from './dto/create-common-area.dto'
 import { UpdateCommonAreaDto } from './dto/update-common-area.dto'
 import { Auth } from 'src/auth/decorators/auth.decorator'
 import { UserRole } from 'generated/prisma/enums'
+import { ApiBody, ApiConsumes } from '@nestjs/swagger'
+import { FilesInterceptor } from '@nestjs/platform-express'
 
 @Auth(UserRole.MANAGER)
 @Controller('common-areas')
@@ -19,6 +21,21 @@ export class CommonAreasController {
   constructor(private readonly commonAreasService: CommonAreasService) {}
 
   @Post()
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['commonArea'],
+      properties: {
+        commonArea: { type: 'string' },
+        images: { type: 'array', items: { type: 'string', format: 'binary' } },
+      },
+    },
+  })
+  @UseInterceptors(
+    FilesInterceptor('images', 3),
+    ParseCommonAreaBodyInterceptor
+  )
   create(@Body() createCommonAreaDto: CreateCommonAreaDto) {
     return this.commonAreasService.create(createCommonAreaDto)
   }

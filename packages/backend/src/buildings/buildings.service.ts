@@ -22,36 +22,35 @@ export class BuildingsService {
 
   async create(
     createBuildingDto: CreateBuildingDto,
-    files: Express.Multer.File[],
+    image: Express.Multer.File | undefined,
     userId: number
   ) {
-    const uploadedImages = await this.filesService.uploadImages(files)
-    const { images, ...buildingData } = createBuildingDto
+    const uploadedImage = image
+      ? await this.filesService.uploadImage(image, 'buildings')
+      : undefined
 
     try {
       return await this.prismaService.building.create({
         data: {
-          ...buildingData,
+          ...createBuildingDto,
           managerId: userId,
-          ...(uploadedImages.length > 0 && {
-            images: {
-              createMany: {
-                data: uploadedImages.map(image => ({
-                  url: image.url,
-                  publicId: image.publicId,
-                })),
+          ...(uploadedImage && {
+            image: {
+              create: {
+                url: uploadedImage.url,
+                publicId: uploadedImage.publicId,
               },
             },
           }),
         },
-        include: this.setImages(),
+        include: this.setImage(),
       })
     } catch (error) {
       console.log(error)
 
-      await this.filesService.deleteImages(
-        uploadedImages.map(image => image.publicId)
-      )
+      if (uploadedImage) {
+        await this.filesService.deleteImages([uploadedImage.publicId])
+      }
 
       if (error instanceof PrismaClientKnownRequestError) {
         // P2002: Unique constraint violation
@@ -97,7 +96,7 @@ export class BuildingsService {
         yearBuilt: true,
         province: true,
       },
-      include: { ...this.setManager(), ...this.setImages() },
+      include: { ...this.setManager(), ...this.setImage() },
       orderBy: {
         id: 'desc',
       },
@@ -129,7 +128,7 @@ export class BuildingsService {
       },
       include: {
         ...this.setManager(),
-        ...this.setImages(),
+        ...this.setImage(),
         commonAreas: {
           where: { deletedAt: null },
           omit: this.removeDateFields(),
@@ -150,14 +149,12 @@ export class BuildingsService {
   async update(id: number, updateBuildingDto: UpdateBuildingDto) {
     await this.findOne(id)
 
-    const { images, ...buildingData } = updateBuildingDto
-
     try {
       return await this.prismaService.building.update({
         where: { id },
-        data: buildingData,
+        data: updateBuildingDto,
         omit: this.removeDateFields(),
-        include: this.setImages(),
+        include: this.setImage(),
       })
     } catch (error) {
       if (error instanceof PrismaClientKnownRequestError) {
@@ -239,9 +236,9 @@ export class BuildingsService {
     }
   }
 
-  private setImages() {
+  private setImage() {
     return {
-      images: {
+      image: {
         where: { deletedAt: null },
         select: { id: true, url: true, publicId: true },
       },

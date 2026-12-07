@@ -15,6 +15,12 @@ export interface BuildingFormProps {
   isEdit?: boolean
 }
 
+export interface BuildingFormImage {
+  id: number
+  url: string
+  publicId: string
+}
+
 export interface BuildingFormValues {
   name: string
   address: string
@@ -29,4 +35,5 @@ export interface BuildingFormValues {
   email?: string
   description?: string
   amenities: Amenities[]
+  images: BuildingFormImage[]
 }

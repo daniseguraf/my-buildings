@@ -2,10 +2,13 @@ import {
   Button,
   Drawer,
   Group,
+  Image,
   MultiSelect,
   NumberInput,
   Select,
+  SimpleGrid,
   Stack,
+  Text,
   Textarea,
   TextInput,
 } from '@mantine/core'
@@ -23,6 +26,8 @@ import {
 } from '@features/buildings/components/BuildingForm/BuildingForm.helpers'
 import { zod4Resolver } from 'mantine-form-zod-resolver'
 import { useUpdateBuilding } from '@features/buildings/hooks/mutations/buildings/useUpdateBuilding'
+import { Dropzone, MIME_TYPES } from '@mantine/dropzone'
+import { ImageIcon, UploadSimpleIcon, XIcon } from '@phosphor-icons/react'
 
 export const BuildingForm = ({
   opened,
@@ -30,6 +35,7 @@ export const BuildingForm = ({
   building,
   isEdit,
 }: BuildingFormProps) => {
+  console.log('building', building)
   const { mutate: createBuilding, isPending: isCreatePending } =
     useCreateBuilding()
 
@@ -56,6 +62,7 @@ export const BuildingForm = ({
     email,
     description,
     amenities,
+    images,
   } = (building as Building) ?? {}
 
   const initialValues = {
@@ -72,7 +79,9 @@ export const BuildingForm = ({
     email: email ?? undefined,
     description: description ?? undefined,
     amenities: amenities ?? [],
+    images: images ?? [],
   }
+  console.log('initialValues', initialValues)
 
   const form = useForm<BuildingFormValues>({
     validateInputOnBlur: true,
@@ -82,10 +91,18 @@ export const BuildingForm = ({
     ) as unknown as FormValidateInput<BuildingFormValues>,
   })
 
+  console.log('form.values', form.values)
+
+  const previews = form.values.images.map((image, index) => {
+    const imageUrl = image.url
+    return <Image key={image.id} src={image.url} />
+  })
+
   const handleClose = () => {
     onClose()
     form.resetDirty()
     form.reset()
+    form.setFieldValue('images', [])
   }
 
   const handleSubmit = () => {
@@ -116,8 +133,10 @@ export const BuildingForm = ({
   }
 
   const handleEdit = () => {
+    const { images, ...buildingValues } = form.values
+
     const updatedInfo = {
-      ...form.values,
+      ...buildingValues,
       yearBuilt: Number(form.values.yearBuilt),
       floors: Number(form.values.floors),
     }
@@ -273,6 +292,56 @@ export const BuildingForm = ({
           disabled={isFormDisabled}
           {...form.getInputProps('description')}
         />
+
+        <Dropzone
+          onReject={files => console.log('rejected files', files)}
+          maxSize={5 * 1024 ** 2}
+          accept={[MIME_TYPES.png, MIME_TYPES.jpeg]}
+          maxFiles={3}
+          onDrop={dropped =>
+            form.setFieldValue(
+              'images',
+              [...form.values.images, ...dropped].slice(0, 3)
+            )
+          }
+        >
+          <Group
+            justify="center"
+            gap="xl"
+            mih={220}
+            style={{ pointerEvents: 'none' }}
+          >
+            <Dropzone.Accept>
+              <UploadSimpleIcon
+                size={52}
+                color="var(--mantine-color-green-6)"
+              />
+            </Dropzone.Accept>
+            <Dropzone.Reject>
+              <XIcon size={52} color="var(--mantine-color-red-6)" />
+            </Dropzone.Reject>
+            <Dropzone.Idle>
+              <ImageIcon size={52} color="var(--mantine-color-dimmed)" />
+            </Dropzone.Idle>
+
+            <div>
+              <Text size="xl" inline>
+                Drag images here or click to select files
+              </Text>
+              <Text size="sm" c="dimmed" inline mt={7}>
+                Attach as many files as you like, each file should not exceed
+                5mb
+              </Text>
+            </div>
+          </Group>
+        </Dropzone>
+
+        <SimpleGrid
+          cols={{ base: 1, sm: 4 }}
+          mt={previews.length > 0 ? 'xl' : 0}
+        >
+          {previews}
+        </SimpleGrid>
 
         <Group justify="flex-end" mt="md">
           <Button

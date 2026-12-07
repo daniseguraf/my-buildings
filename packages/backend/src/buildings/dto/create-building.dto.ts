@@ -77,8 +77,4 @@ export class CreateBuildingDto {
   @IsArray()
   @IsOptional()
   amenities?: Amenities[]
-
-  @IsArray()
-  @IsOptional()
-  images?: string[]
 }

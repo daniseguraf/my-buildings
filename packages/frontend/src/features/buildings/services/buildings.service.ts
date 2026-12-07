@@ -52,7 +52,24 @@ export const buildingsService = {
   },
 
   create: async (createBuildingDto: CreateBuildingDto): Promise<Building> => {
-    const { data } = await api.post<Building>('/buildings', createBuildingDto)
+    console.log('createBuildingDto', createBuildingDto)
+    const { images, ...building } = createBuildingDto
+
+    const formData = new FormData()
+
+    formData.append('building', JSON.stringify(building))
+    images.forEach(image => formData.append('images', image))
+
+    const { data } = await api.post<Building>('/buildings', formData, {
+      timeout: 30_000,
+      transformRequest: (payload, headers) => {
+        if (payload instanceof FormData) {
+          headers.setContentType(false)
+          return payload
+        }
+        return payload
+      },
+    })
 
     return data
   },

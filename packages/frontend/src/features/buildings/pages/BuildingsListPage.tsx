@@ -58,6 +58,7 @@ export const BuildingsListPage = () => {
     useDeleteBuilding()
 
   const { data: buildings, pagination } = buildingsResponse ?? {}
+  console.log('buildings', buildings)
 
   const isEmptyBuildings = buildings?.length === 0
 
@@ -145,6 +146,7 @@ export const BuildingsListPage = () => {
                         floors,
                         propertyType,
                         district,
+                        images,
                       }) => (
                         <Table.Tr
                           key={id}
@@ -156,7 +158,12 @@ export const BuildingsListPage = () => {
 
                           <Table.Td>
                             <Group>
-                              <Avatar radius="md" name={name} color="blue" />
+                              <Avatar
+                                radius="md"
+                                name={name}
+                                color="blue"
+                                src={images[0]?.url}
+                              />
                               <div>
                                 <Text>{name}</Text>
                                 <Text size="sm" c="dimmed">

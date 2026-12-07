@@ -24,6 +24,7 @@ export class ParseBuildingBodyInterceptor implements NestInterceptor {
       throw new BadRequestException('Building data must be valid JSON')
     }
 
+    delete request.body.image
     delete request.body.images
 
     return next.handle()

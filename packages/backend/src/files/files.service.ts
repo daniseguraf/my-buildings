@@ -18,11 +18,41 @@ export class FilesService {
     })
   }
 
-  async uploadImages(files: Express.Multer.File[]): Promise<UploadedImage[]> {
+  async uploadImage(
+    file: Express.Multer.File,
+    folder: string
+  ): Promise<UploadedImage> {
+    return new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+        {
+          folder,
+          resource_type: 'image',
+          allowed_formats: ['jpg', 'png', 'webp'],
+        },
+        (error, result) => {
+          if (error || !result) {
+            reject(new InternalServerErrorException('Image upload failed'))
+            return
+          }
+          resolve({
+            url: result.secure_url,
+            publicId: result.public_id,
+          })
+        }
+      )
+
+      Readable.from(file.buffer).pipe(stream)
+    })
+  }
+
+  async uploadImages(
+    files: Express.Multer.File[],
+    folder: string
+  ): Promise<UploadedImage[]> {
     if (files.length === 0) return []
 
     const results = await Promise.allSettled(
-      files.map(file => this.uploadImage(file))
+      files.map(file => this.uploadImage(file, folder))
     )
 
     const uploaded = results.flatMap(result =>
@@ -47,29 +77,5 @@ export class FilesService {
     } catch (error) {
       console.error('Failed to delete Cloudinary images', publicIds, error)
     }
-  }
-
-  private uploadImage(file: Express.Multer.File): Promise<UploadedImage> {
-    return new Promise((resolve, reject) => {
-      const stream = cloudinary.uploader.upload_stream(
-        {
-          folder: 'buildings',
-          resource_type: 'image',
-          allowed_formats: ['jpg', 'png'],
-        },
-        (error, result) => {
-          if (error || !result) {
-            reject(new InternalServerErrorException('Image upload failed'))
-            return
-          }
-          resolve({
-            url: result.secure_url,
-            publicId: result.public_id,
-          })
-        }
-      )
-
-      Readable.from(file.buffer).pipe(stream)
-    })
   }
 }
