@@ -108,10 +108,18 @@ export class ReservationsService {
             reservations: {
               where: { deletedAt: null },
             },
+            images: {
+              where: { deletedAt: null },
+              select: { id: true, url: true, publicId: true },
+            },
           },
           orderBy: {
             id: 'desc',
           },
+        },
+        image: {
+          where: { deletedAt: null },
+          select: { id: true, url: true, publicId: true },
         },
       },
     })

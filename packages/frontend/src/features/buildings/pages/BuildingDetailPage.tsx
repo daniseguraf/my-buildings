@@ -74,7 +74,7 @@ export const BuildingDetailPage = () => {
     commonAreas = [],
     phoneNumber,
     email,
-    images,
+    image,
   } = building
 
   const isAmenitiesEmpty = amenities.length === 0
@@ -96,7 +96,6 @@ export const BuildingDetailPage = () => {
         </Group>
 
         <BuildingCardInfo
-          image={images[0]?.url}
           id={buildingId}
           propertyType={propertyType}
           isActive={isActive}
@@ -106,6 +105,7 @@ export const BuildingDetailPage = () => {
           city={city}
           province={province}
           description={description}
+          imageUrl={image?.url ?? ''}
         />
 
         {/* Tabs */}

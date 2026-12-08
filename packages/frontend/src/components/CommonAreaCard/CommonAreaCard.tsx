@@ -39,8 +39,10 @@ export const CommonAreaCard = ({
   onEdit,
   withActions,
   id,
+  images,
 }: CommonAreaCardProps) => {
   const color = getCommonAreaColor(type)
+  console.log('images', images)
 
   return (
     <Card

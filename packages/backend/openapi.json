@@ -18,12 +18,9 @@
                   "building": {
                     "type": "string"
                   },
-                  "images": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
+                  "image": {
+                    "type": "string",
+                    "format": "binary"
                   }
                 }
               }
@@ -132,9 +129,19 @@
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateBuildingDto"
+                "type": "object",
+                "properties": {
+                  "building": {
+                    "type": "string",
+                    "description": "Partial building JSON"
+                  },
+                  "image": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
               }
             }
           }
@@ -393,9 +400,25 @@
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/CreateCommonAreaDto"
+                "type": "object",
+                "required": [
+                  "commonArea"
+                ],
+                "properties": {
+                  "commonArea": {
+                    "type": "string"
+                  },
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "maxItems": 5
+                  }
+                }
               }
             }
           }
@@ -496,9 +519,23 @@
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateCommonAreaDto"
+                "type": "object",
+                "properties": {
+                  "commonArea": {
+                    "type": "string",
+                    "description": "Partial common area JSON"
+                  },
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "maxItems": 5
+                  }
+                }
               }
             }
           }
@@ -698,96 +735,6 @@
         "type": "object",
         "properties": {}
       },
-      "UpdateBuildingDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "Main Building",
-            "description": "Building name"
-          },
-          "description": {
-            "type": "string",
-            "example": "New building in the city",
-            "description": "Building description"
-          },
-          "yearBuilt": {
-            "type": "number",
-            "example": 2020,
-            "description": "Year built"
-          },
-          "propertyType": {
-            "type": "string",
-            "example": "RESIDENTIAL",
-            "description": "Property type",
-            "enum": [
-              "RESIDENTIAL",
-              "COMMERCIAL",
-              "MIXED"
-            ]
-          },
-          "address": {
-            "type": "string",
-            "example": "Main Street",
-            "description": "Building address"
-          },
-          "district": {
-            "type": "string",
-            "example": "Main District",
-            "description": "Building district"
-          },
-          "city": {
-            "type": "string",
-            "example": "Main City",
-            "description": "Building city"
-          },
-          "province": {
-            "type": "string",
-            "example": "Main Province",
-            "description": "Building province"
-          },
-          "postalCode": {
-            "type": "string",
-            "example": "15001",
-            "description": "Building postal code"
-          },
-          "floors": {
-            "type": "number",
-            "example": 10,
-            "description": "Number of floors"
-          },
-          "phoneNumber": {
-            "type": "string",
-            "example": "+51 987 654 321",
-            "description": "Building phone number"
-          },
-          "email": {
-            "type": "string",
-            "example": "contact@building.com",
-            "description": "Building email"
-          },
-          "amenities": {
-            "type": "array",
-            "example": [
-              "ELEVATOR",
-              "PARKING"
-            ],
-            "description": "Building amenities",
-            "items": {
-              "type": "string",
-              "enum": [
-                "PARKING",
-                "SECURITY_24_7",
-                "ELEVATOR",
-                "WHEELCHAIR_ACCESS",
-                "WHEELCHAIR_LIFT",
-                "FIRE_ALARM",
-                "CAMERAS"
-              ]
-            }
-          }
-        }
-      },
       "RegisterUserDto": {
         "type": "object",
         "properties": {
@@ -879,146 +826,6 @@
           "email",
           "password"
         ]
-      },
-      "CreateCommonAreaDto": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "example": "CAFETERIA",
-            "description": "Common area type",
-            "enum": [
-              "GYM",
-              "POOL",
-              "GRILL_AREA",
-              "CAFETERIA",
-              "EVENT_ROOM",
-              "ROOF_TOP",
-              "COWORKING"
-            ]
-          },
-          "buildingId": {
-            "type": "number",
-            "example": 1,
-            "description": "Building ID"
-          },
-          "description": {
-            "type": "string",
-            "example": "Common area description",
-            "description": "Common area description"
-          },
-          "capacity": {
-            "type": "number",
-            "example": 20,
-            "description": "Common area capacity"
-          },
-          "maxHoursPerReservation": {
-            "type": "number",
-            "example": 4,
-            "description": "Common area maximum hours per reservation"
-          },
-          "openTime": {
-            "type": "string",
-            "example": "08:00:00",
-            "description": "Common area open time (HH:MM:SS format)"
-          },
-          "closeTime": {
-            "type": "string",
-            "example": "22:00:00",
-            "description": "Common area close time (HH:MM:SS format)"
-          },
-          "daysAvailable": {
-            "type": "string",
-            "example": [
-              "MONDAY",
-              "TUESDAY"
-            ],
-            "description": "Common area days available",
-            "enum": [
-              "MONDAY",
-              "TUESDAY",
-              "WEDNESDAY",
-              "THURSDAY",
-              "FRIDAY",
-              "SATURDAY",
-              "SUNDAY"
-            ]
-          }
-        },
-        "required": [
-          "type",
-          "buildingId",
-          "capacity",
-          "maxHoursPerReservation",
-          "openTime",
-          "closeTime"
-        ]
-      },
-      "UpdateCommonAreaDto": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "example": "CAFETERIA",
-            "description": "Common area type",
-            "enum": [
-              "GYM",
-              "POOL",
-              "GRILL_AREA",
-              "CAFETERIA",
-              "EVENT_ROOM",
-              "ROOF_TOP",
-              "COWORKING"
-            ]
-          },
-          "buildingId": {
-            "type": "number",
-            "example": 1,
-            "description": "Building ID"
-          },
-          "description": {
-            "type": "string",
-            "example": "Common area description",
-            "description": "Common area description"
-          },
-          "capacity": {
-            "type": "number",
-            "example": 20,
-            "description": "Common area capacity"
-          },
-          "maxHoursPerReservation": {
-            "type": "number",
-            "example": 4,
-            "description": "Common area maximum hours per reservation"
-          },
-          "openTime": {
-            "type": "string",
-            "example": "08:00:00",
-            "description": "Common area open time (HH:MM:SS format)"
-          },
-          "closeTime": {
-            "type": "string",
-            "example": "22:00:00",
-            "description": "Common area close time (HH:MM:SS format)"
-          },
-          "daysAvailable": {
-            "type": "string",
-            "example": [
-              "MONDAY",
-              "TUESDAY"
-            ],
-            "description": "Common area days available",
-            "enum": [
-              "MONDAY",
-              "TUESDAY",
-              "WEDNESDAY",
-              "THURSDAY",
-              "FRIDAY",
-              "SATURDAY",
-              "SUNDAY"
-            ]
-          }
-        }
       },
       "CreateReservationDto": {
         "type": "object",

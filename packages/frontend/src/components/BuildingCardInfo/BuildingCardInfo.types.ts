@@ -11,4 +11,6 @@ export type BuildingCardInfoProps = Pick<
   | 'city'
   | 'province'
   | 'description'
->
+> & {
+  imageUrl?: string
+}

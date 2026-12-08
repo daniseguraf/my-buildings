@@ -7,7 +7,7 @@ import { MapPinIcon } from '@phosphor-icons/react'
 
 export const BuildingCardInfo = ({
   id,
-  image,
+  imageUrl,
   propertyType,
   isActive,
   name,
@@ -55,9 +55,11 @@ export const BuildingCardInfo = ({
           </Text>
         </Grid.Col>
 
-        <Grid.Col span={5}>
-          <Image radius="md" src={image} />
-        </Grid.Col>
+        {imageUrl && (
+          <Grid.Col span={5}>
+            <Image radius="md" src={imageUrl} />
+          </Grid.Col>
+        )}
       </Grid>
     </Paper>
   )

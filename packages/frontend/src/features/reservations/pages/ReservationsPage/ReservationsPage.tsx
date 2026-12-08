@@ -54,6 +54,7 @@ export const ReservationsPage = () => {
     province,
     description: buildingDescription,
     commonAreas = [],
+    image,
   } = building
 
   const commonAreaOptions = commonAreas?.map(area => ({
@@ -92,6 +93,7 @@ export const ReservationsPage = () => {
         city={city}
         province={province}
         description={buildingDescription}
+        imageUrl={image?.url}
       />
 
       <Title order={1} size="h2">
@@ -122,6 +124,7 @@ export const ReservationsPage = () => {
               openTime={selectedCommonArea.openTime}
               closeTime={selectedCommonArea.closeTime}
               daysAvailable={selectedCommonArea.daysAvailable}
+              images={selectedCommonArea.images}
             />
           )}
 

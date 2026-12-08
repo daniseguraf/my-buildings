@@ -146,7 +146,7 @@ export const BuildingsListPage = () => {
                         floors,
                         propertyType,
                         district,
-                        images,
+                        image,
                       }) => (
                         <Table.Tr
                           key={id}
@@ -162,7 +162,8 @@ export const BuildingsListPage = () => {
                                 radius="md"
                                 name={name}
                                 color="blue"
-                                src={images[0]?.url}
+                                src={image?.url}
+                                size="lg"
                               />
                               <div>
                                 <Text>{name}</Text>

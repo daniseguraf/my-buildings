@@ -62,8 +62,10 @@ export const BuildingForm = ({
     email,
     description,
     amenities,
-    images,
+    image,
   } = (building as Building) ?? {}
+
+  const existingImageUrl = image?.url
 
   const initialValues = {
     name: name ?? '',
@@ -79,9 +81,8 @@ export const BuildingForm = ({
     email: email ?? undefined,
     description: description ?? undefined,
     amenities: amenities ?? [],
-    images: images ?? [],
+    uploadedImage: null,
   }
-  console.log('initialValues', initialValues)
 
   const form = useForm<BuildingFormValues>({
     validateInputOnBlur: true,
@@ -91,18 +92,16 @@ export const BuildingForm = ({
     ) as unknown as FormValidateInput<BuildingFormValues>,
   })
 
-  console.log('form.values', form.values)
-
-  const previews = form.values.images.map((image, index) => {
-    const imageUrl = image.url
-    return <Image key={image.id} src={image.url} />
-  })
+  const previewUrl =
+    form.values.uploadedImage !== null
+      ? URL.createObjectURL(form.values.uploadedImage)
+      : existingImageUrl
 
   const handleClose = () => {
     onClose()
     form.resetDirty()
     form.reset()
-    form.setFieldValue('images', [])
+    form.setFieldValue('uploadedImage', null)
   }
 
   const handleSubmit = () => {
@@ -118,11 +117,14 @@ export const BuildingForm = ({
   }
 
   const handleCreate = () => {
+    const { uploadedImage, ...fields } = form.values
+
     createBuilding(
       {
-        ...form.values,
-        yearBuilt: Number(form.values.yearBuilt),
-        floors: Number(form.values.floors),
+        ...fields,
+        yearBuilt: Number(fields.yearBuilt),
+        floors: Number(fields.floors),
+        image: uploadedImage ?? undefined,
       },
       {
         onSuccess: () => {
@@ -133,18 +135,19 @@ export const BuildingForm = ({
   }
 
   const handleEdit = () => {
-    const { images, ...buildingValues } = form.values
+    const { uploadedImage, ...buildingValues } = form.values
 
     const updatedInfo = {
       ...buildingValues,
       yearBuilt: Number(form.values.yearBuilt),
       floors: Number(form.values.floors),
+      image: uploadedImage ?? undefined,
     }
 
     updateBuilding(
       {
         id,
-        updateBuildingDto: updatedInfo,
+        payload: updatedInfo,
       },
       {
         onSuccess: () => {
@@ -161,6 +164,14 @@ export const BuildingForm = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [building])
+
+  useEffect(() => {
+    if (!form.values.uploadedImage) return
+    const url = URL.createObjectURL(form.values.uploadedImage)
+    return () => URL.revokeObjectURL(url)
+  }, [form.values.uploadedImage])
+
+  const preview = previewUrl ? <Image src={previewUrl} /> : null
 
   return (
     <Drawer
@@ -296,14 +307,13 @@ export const BuildingForm = ({
         <Dropzone
           onReject={files => console.log('rejected files', files)}
           maxSize={5 * 1024 ** 2}
-          accept={[MIME_TYPES.png, MIME_TYPES.jpeg]}
-          maxFiles={3}
-          onDrop={dropped =>
-            form.setFieldValue(
-              'images',
-              [...form.values.images, ...dropped].slice(0, 3)
-            )
-          }
+          accept={[MIME_TYPES.png, MIME_TYPES.jpeg, MIME_TYPES.webp]}
+          maxFiles={1}
+          multiple={false}
+          onDrop={dropped => {
+            form.setFieldValue('uploadedImage', dropped[0] ?? undefined)
+            form.setDirty({ uploadedImage: true })
+          }}
         >
           <Group
             justify="center"
@@ -326,21 +336,17 @@ export const BuildingForm = ({
 
             <div>
               <Text size="xl" inline>
-                Drag images here or click to select files
+                Drag image here or click to select file
               </Text>
               <Text size="sm" c="dimmed" inline mt={7}>
-                Attach as many files as you like, each file should not exceed
-                5mb
+                The image should not exceed 5MB
               </Text>
             </div>
           </Group>
         </Dropzone>
 
-        <SimpleGrid
-          cols={{ base: 1, sm: 4 }}
-          mt={previews.length > 0 ? 'xl' : 0}
-        >
-          {previews}
+        <SimpleGrid cols={{ base: 1, sm: 4 }} mt={preview ? 'xl' : 0}>
+          {preview}
         </SimpleGrid>
 
         <Group justify="flex-end" mt="md">

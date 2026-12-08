@@ -1,19 +1,19 @@
 import { buildingsService } from '@features/buildings/services/buildings.service'
-import type { UpdateBuildingDto } from '@features/buildings/types/building.types'
+import type { UpdateBuildingPayload } from '@features/buildings/types/building.types'
 import { notifications } from '@mantine/notifications'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 type UpdateBuildingParams = {
   id: number
-  updateBuildingDto: UpdateBuildingDto
+  payload: UpdateBuildingPayload
 }
 
 export const useUpdateBuilding = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ id, updateBuildingDto }: UpdateBuildingParams) => {
-      return buildingsService.update(id, updateBuildingDto)
+    mutationFn: ({ id, payload }: UpdateBuildingParams) => {
+      return buildingsService.update(id, payload)
     },
     mutationKey: ['buildings', 'update'],
     onSuccess: (_data, { id }) => {

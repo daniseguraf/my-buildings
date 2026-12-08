@@ -1,5 +1,5 @@
 import { commonAreasService } from '@features/buildings/services/commonAreas.service'
-import type { CreateCommonAreaDto } from '@features/buildings/types/commonAreas.types'
+import type { CreateCommonAreaPayload } from '@features/buildings/types/commonAreas.types'
 import { notifications } from '@mantine/notifications'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
@@ -7,8 +7,8 @@ export const useCreateCommonArea = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (createCommonAreaDto: CreateCommonAreaDto) => {
-      return commonAreasService.create(createCommonAreaDto)
+    mutationFn: (createPayload: CreateCommonAreaPayload) => {
+      return commonAreasService.create(createPayload)
     },
     mutationKey: ['commonAreas', 'create'],
     onSuccess: (_, { buildingId }) => {

@@ -1,5 +1,5 @@
 import { buildingsService } from '@features/buildings/services/buildings.service'
-import type { CreateBuildingDto } from '@features/buildings/types/building.types'
+import type { CreateBuildingPayload } from '@features/buildings/types/building.types'
 import { notifications } from '@mantine/notifications'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
@@ -7,8 +7,8 @@ export const useCreateBuilding = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (createBuildingDto: CreateBuildingDto) =>
-      buildingsService.create(createBuildingDto),
+    mutationFn: (payload: CreateBuildingPayload) =>
+      buildingsService.create(payload),
     mutationKey: ['buildings', 'create'],
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['buildings', 'list'] })

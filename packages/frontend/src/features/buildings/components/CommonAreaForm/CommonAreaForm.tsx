@@ -27,12 +27,18 @@ import { useCreateCommonArea } from '@features/buildings/hooks/mutations/commonA
 import { useParams } from 'react-router'
 import type { CommonAreas } from '@my-buildings/shared/index'
 import type {
-  CreateCommonAreaDto,
+  CreateCommonAreaPayload,
   UpdateCommonAreaDto,
 } from '@features/buildings/types/commonAreas.types'
 import { useUpdateCommonArea } from '@features/buildings/hooks/mutations/commonAreas/useUpdateCommonArea'
-import { ClockIcon } from '@phosphor-icons/react'
+import {
+  ClockIcon,
+  ImageIcon,
+  UploadSimpleIcon,
+  XIcon,
+} from '@phosphor-icons/react'
 import dayjs from 'dayjs'
+import { Dropzone, MIME_TYPES } from '@mantine/dropzone'
 
 export const CommonAreaForm = ({
   opened,
@@ -65,6 +71,7 @@ export const CommonAreaForm = ({
     openTime,
     closeTime,
     daysAvailable: commonArea?.daysAvailable ?? undefined,
+    uploadedImages: [],
   }
 
   const form = useForm<CommonAreaFormValues>({
@@ -89,8 +96,12 @@ export const CommonAreaForm = ({
     }
   }
 
+  // console.log('form.values', form.values)
+
   const handleCreate = () => {
-    const createCommonAreaDto = {
+    console.log('form.values', form.values)
+
+    const createPayload = {
       ...form.values,
       type: form.values.type as CommonAreas,
       buildingId,
@@ -98,9 +109,9 @@ export const CommonAreaForm = ({
       closeTime: form.values.closeTime
         ? `${form.values.closeTime}:00`
         : undefined,
-    } as CreateCommonAreaDto
+    } as CreateCommonAreaPayload
 
-    createCommonArea(createCommonAreaDto, {
+    createCommonArea(createPayload, {
       onSuccess: () => {
         handleClose()
       },
@@ -239,6 +250,56 @@ export const CommonAreaForm = ({
           disabled={isFormDisabled}
           {...form.getInputProps('daysAvailable')}
         />
+
+        <Dropzone
+          onReject={files => console.log('rejected files', files)}
+          maxSize={5 * 1024 ** 2}
+          accept={[MIME_TYPES.png, MIME_TYPES.jpeg, MIME_TYPES.webp]}
+          maxFiles={5}
+          multiple={true}
+          onDrop={dropped => {
+            console.log('dropped', dropped)
+            form.setFieldValue('uploadedImages', [
+              ...(form.values.uploadedImages ?? []),
+              ...dropped,
+            ])
+            form.setDirty({ uploadedImages: true })
+          }}
+        >
+          <Group
+            justify="center"
+            gap="xl"
+            mih={220}
+            style={{ pointerEvents: 'none' }}
+          >
+            <Dropzone.Accept>
+              <UploadSimpleIcon
+                size={52}
+                color="var(--mantine-color-green-6)"
+              />
+            </Dropzone.Accept>
+            <Dropzone.Reject>
+              <XIcon size={52} color="var(--mantine-color-red-6)" />
+            </Dropzone.Reject>
+            <Dropzone.Idle>
+              <ImageIcon size={52} color="var(--mantine-color-dimmed)" />
+            </Dropzone.Idle>
+
+            <div>
+              <Text size="xl" inline>
+                Drag images here or click to select files
+              </Text>
+              <Text size="sm" c="dimmed" inline mt={7}>
+                Attach as many files as you like, each file should not exceed
+                5mb
+              </Text>
+            </div>
+          </Group>
+        </Dropzone>
+
+        {/* <SimpleGrid cols={{ base: 1, sm: 4 }} mt={preview ? 'xl' : 0}>
+          {preview}
+        </SimpleGrid> */}
 
         <Group justify="flex-end" mt="xl">
           <Button

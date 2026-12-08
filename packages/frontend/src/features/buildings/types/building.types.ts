@@ -8,6 +8,14 @@ import type {
 export type CreateBuildingDto = components['schemas']['CreateBuildingDto']
 export type UpdateBuildingDto = components['schemas']['UpdateBuildingDto']
 
+export type CreateBuildingPayload = CreateBuildingDto & {
+  image?: File | null
+}
+
+export type UpdateBuildingPayload = UpdateBuildingDto & {
+  image?: File | null
+}
+
 export interface BuildingFormProps {
   opened: boolean
   onClose: () => void
@@ -35,5 +43,5 @@ export interface BuildingFormValues {
   email?: string
   description?: string
   amenities: Amenities[]
-  images: BuildingFormImage[]
+  uploadedImage?: File | null
 }

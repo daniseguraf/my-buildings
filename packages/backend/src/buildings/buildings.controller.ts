@@ -32,6 +32,7 @@ import { GetUser } from 'src/common/decorators/get-user.decorator'
 import { PaginationDto } from 'src/common/dtos/pagination.dto'
 import { FileInterceptor } from '@nestjs/platform-express'
 import { ParseBuildingBodyInterceptor } from 'src/buildings/interceptors/parse-building-body.interceptor'
+import { ParseBuildingUpdateBodyInterceptor } from 'src/buildings/interceptors/parse-building-update-body.interceptor'
 
 @ApiTags('Buildings')
 @Controller('buildings')
@@ -96,12 +97,33 @@ export class BuildingsController {
 
   @Patch(':id')
   @Auth(UserRole.ADMIN, UserRole.MANAGER)
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        building: { type: 'string', description: 'Partial building JSON' },
+        image: { type: 'string', format: 'binary' },
+      },
+    },
+  })
   @ApiUpdateOperation('Update a building by id', 'building', Building)
+  @UseInterceptors(FileInterceptor('image'), ParseBuildingUpdateBodyInterceptor)
   update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() updateBuildingDto: UpdateBuildingDto
+    @Body() updateBuildingDto: UpdateBuildingDto,
+    @UploadedFile(
+      new ParseFilePipe({
+        fileIsRequired: false,
+        validators: [
+          new MaxFileSizeValidator({ maxSize: 1024 * 1024 * 4 }),
+          new FileTypeValidator({ fileType: /^image\/(jpeg|png|webp)$/ }),
+        ],
+      })
+    )
+    image: Express.Multer.File | undefined
   ) {
-    return this.buildingsService.update(id, updateBuildingDto)
+    return this.buildingsService.update(id, updateBuildingDto, image)
   }
 
   @Delete(':id')

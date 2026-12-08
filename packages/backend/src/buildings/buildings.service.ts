@@ -135,6 +135,12 @@ export class BuildingsService {
           orderBy: {
             id: 'desc',
           },
+          include: {
+            images: {
+              where: { deletedAt: null },
+              select: { id: true, url: true, publicId: true },
+            },
+          },
         },
       },
     })
@@ -146,17 +152,53 @@ export class BuildingsService {
     return building
   }
 
-  async update(id: number, updateBuildingDto: UpdateBuildingDto) {
-    await this.findOne(id)
+  async update(
+    id: number,
+    updateBuildingDto: UpdateBuildingDto,
+    image: Express.Multer.File | undefined
+  ) {
+    const existing = await this.findOne(id)
+    const previousPublicId = existing.image?.publicId
+
+    const uploadedImage = image
+      ? await this.filesService.uploadImage(image, 'buildings')
+      : undefined
 
     try {
-      return await this.prismaService.building.update({
+      const building = await this.prismaService.building.update({
         where: { id },
-        data: updateBuildingDto,
+        data: {
+          ...updateBuildingDto,
+          ...(uploadedImage && {
+            image: {
+              upsert: {
+                create: {
+                  url: uploadedImage.url,
+                  publicId: uploadedImage.publicId,
+                },
+                update: {
+                  url: uploadedImage.url,
+                  publicId: uploadedImage.publicId,
+                  deletedAt: null,
+                },
+              },
+            },
+          }),
+        },
         omit: this.removeDateFields(),
         include: this.setImage(),
       })
+
+      if (uploadedImage && previousPublicId) {
+        await this.filesService.deleteImages([previousPublicId])
+      }
+
+      return building
     } catch (error) {
+      if (uploadedImage) {
+        await this.filesService.deleteImages([uploadedImage.publicId])
+      }
+
       if (error instanceof PrismaClientKnownRequestError) {
         if (error.code === 'P2002') {
           throw new ConflictException('Ya existe un edificio con ese email')
