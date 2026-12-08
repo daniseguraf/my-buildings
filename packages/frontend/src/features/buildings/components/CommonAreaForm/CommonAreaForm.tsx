@@ -258,7 +258,6 @@ export const CommonAreaForm = ({
           maxFiles={5}
           multiple={true}
           onDrop={dropped => {
-            console.log('dropped', dropped)
             form.setFieldValue('uploadedImages', [
               ...(form.values.uploadedImages ?? []),
               ...dropped,

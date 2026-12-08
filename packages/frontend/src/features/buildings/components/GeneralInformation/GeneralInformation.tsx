@@ -25,7 +25,7 @@ export const GeneralInformation = ({
   email,
 }: GeneralInformationProps) => {
   return (
-    <Grid gutter="lg">
+    <Grid gap="lg">
       <Grid.Col span={{ base: 12, md: 6 }}>
         <Card shadow="sm" padding="lg" radius="md" withBorder>
           <Stack gap="md">

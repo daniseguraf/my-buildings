@@ -6,7 +6,6 @@ import {
   MultiSelect,
   NumberInput,
   Select,
-  SimpleGrid,
   Stack,
   Text,
   Textarea,
@@ -35,7 +34,6 @@ export const BuildingForm = ({
   building,
   isEdit,
 }: BuildingFormProps) => {
-  console.log('building', building)
   const { mutate: createBuilding, isPending: isCreatePending } =
     useCreateBuilding()
 
@@ -94,7 +92,7 @@ export const BuildingForm = ({
 
   const previewUrl =
     form.values.uploadedImage !== null
-      ? URL.createObjectURL(form.values.uploadedImage)
+      ? URL.createObjectURL(form.values.uploadedImage ?? new Blob())
       : existingImageUrl
 
   const handleClose = () => {
@@ -171,8 +169,6 @@ export const BuildingForm = ({
     return () => URL.revokeObjectURL(url)
   }, [form.values.uploadedImage])
 
-  const preview = previewUrl ? <Image src={previewUrl} /> : null
-
   return (
     <Drawer
       opened={opened}
@@ -190,7 +186,6 @@ export const BuildingForm = ({
           disabled={isFormDisabled}
           {...form.getInputProps('name')}
         />
-
         <TextInput
           label="Address"
           placeholder="e.g. 1223 Avenue of the Americas"
@@ -198,7 +193,6 @@ export const BuildingForm = ({
           disabled={isFormDisabled}
           {...form.getInputProps('address')}
         />
-
         <Group grow>
           <TextInput
             label="District"
@@ -216,7 +210,6 @@ export const BuildingForm = ({
             {...form.getInputProps('city')}
           />
         </Group>
-
         <Group grow>
           <TextInput
             label="Province"
@@ -233,7 +226,6 @@ export const BuildingForm = ({
             {...form.getInputProps('postalCode')}
           />
         </Group>
-
         <Select
           label="Property Type"
           placeholder="Select type"
@@ -246,7 +238,6 @@ export const BuildingForm = ({
           ]}
           {...form.getInputProps('propertyType')}
         />
-
         <Group grow>
           <NumberInput
             label="Year Built"
@@ -270,7 +261,6 @@ export const BuildingForm = ({
             {...form.getInputProps('floors')}
           />
         </Group>
-
         <Group grow>
           <TextInput
             label="Phone"
@@ -287,7 +277,6 @@ export const BuildingForm = ({
             {...form.getInputProps('email')}
           />
         </Group>
-
         <MultiSelect
           label="Amenities"
           placeholder="Select amenities"
@@ -318,36 +307,44 @@ export const BuildingForm = ({
           <Group
             justify="center"
             gap="xl"
-            mih={220}
+            mih={70}
             style={{ pointerEvents: 'none' }}
           >
             <Dropzone.Accept>
               <UploadSimpleIcon
-                size={52}
+                size={48}
                 color="var(--mantine-color-green-6)"
               />
             </Dropzone.Accept>
             <Dropzone.Reject>
-              <XIcon size={52} color="var(--mantine-color-red-6)" />
+              <XIcon size={48} color="var(--mantine-color-red-6)" />
             </Dropzone.Reject>
             <Dropzone.Idle>
-              <ImageIcon size={52} color="var(--mantine-color-dimmed)" />
+              <ImageIcon size={48} color="var(--mantine-color-dimmed)" />
             </Dropzone.Idle>
 
             <div>
-              <Text size="xl" inline>
+              <Text size="lg" inline>
                 Drag image here or click to select file
               </Text>
-              <Text size="sm" c="dimmed" inline mt={7}>
+              <Text size="sm" c="dimmed" inline mt={5}>
                 The image should not exceed 5MB
               </Text>
             </div>
           </Group>
         </Dropzone>
 
-        <SimpleGrid cols={{ base: 1, sm: 4 }} mt={preview ? 'xl' : 0}>
-          {preview}
-        </SimpleGrid>
+        {previewUrl && (
+          <Stack align="flex-start" justify="flex-start">
+            <Image
+              src={previewUrl}
+              h={120}
+              w="auto"
+              fit="contain"
+              radius="md"
+            />
+          </Stack>
+        )}
 
         <Group justify="flex-end" mt="md">
           <Button

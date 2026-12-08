@@ -14,4 +14,5 @@ export interface CommonAreaFormValues {
   openTime?: string
   closeTime?: string
   daysAvailable?: DaysOfWeek[]
+  uploadedImages?: File[]
 }
