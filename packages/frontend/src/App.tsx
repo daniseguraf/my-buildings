@@ -14,6 +14,7 @@ import '@mantine/core/styles.css'
 import '@mantine/notifications/styles.css'
 import '@mantine/dates/styles.css'
 import '@mantine/dropzone/styles.css'
+import '@mantine/lightbox/styles.css'
 import 'react-big-calendar/lib/css/react-big-calendar.css'
 import './main.css'
 

@@ -1,4 +1,12 @@
-import { Alert, Container, Select, Stack, Tabs, Title } from '@mantine/core'
+import {
+  Alert,
+  Container,
+  Grid,
+  Select,
+  Stack,
+  Tabs,
+  Title,
+} from '@mantine/core'
 import { useBuildingByResidentId } from '@features/reservations/hooks/queries/useBuildingByResidentId'
 import { BuildingCardInfo } from '@components/BuildingCardInfo/BuildingCardInfo'
 import { useState } from 'react'
@@ -17,6 +25,7 @@ import { ReservationList } from '@features/reservations/components/ReservationLi
 import { useAuth } from '@features/auth/hooks/useAuth'
 import { ReservationsPageSkeleton } from '@features/reservations/components/ReservationsPageSkeleton'
 import type { CalendarSlotRange } from '@features/reservations/types/reservation.types'
+import { ImagesViewer } from '@components/ImagesViewer/ImagesViewer'
 
 export const ReservationsPage = () => {
   const { isPending, data: building } = useBuildingByResidentId()
@@ -114,18 +123,31 @@ export const ReservationsPage = () => {
           />
 
           {selectedCommonArea && (
-            <CommonAreaCard
-              id={selectedCommonArea.id}
-              type={selectedCommonArea.type}
-              isActive={selectedCommonArea.isActive}
-              description={selectedCommonArea.description}
-              capacity={selectedCommonArea.capacity}
-              maxHoursPerReservation={selectedCommonArea.maxHoursPerReservation}
-              openTime={selectedCommonArea.openTime}
-              closeTime={selectedCommonArea.closeTime}
-              daysAvailable={selectedCommonArea.daysAvailable}
-              images={selectedCommonArea.images}
-            />
+            <Grid gap="lg">
+              <Grid.Col span={5}>
+                <CommonAreaCard
+                  id={selectedCommonArea.id}
+                  type={selectedCommonArea.type}
+                  isActive={selectedCommonArea.isActive}
+                  description={selectedCommonArea.description}
+                  capacity={selectedCommonArea.capacity}
+                  maxHoursPerReservation={
+                    selectedCommonArea.maxHoursPerReservation
+                  }
+                  openTime={selectedCommonArea.openTime}
+                  closeTime={selectedCommonArea.closeTime}
+                  daysAvailable={selectedCommonArea.daysAvailable}
+                />
+              </Grid.Col>
+
+              <Grid.Col span={7}>
+                <ImagesViewer
+                  images={
+                    selectedCommonArea.images?.map(image => image.url) ?? []
+                  }
+                />
+              </Grid.Col>
+            </Grid>
           )}
 
           {selectedCommonArea && (

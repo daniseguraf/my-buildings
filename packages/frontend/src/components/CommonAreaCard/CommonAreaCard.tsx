@@ -13,6 +13,7 @@ import {
   CalendarIcon,
   ClockIcon,
   DotsThreeVerticalIcon,
+  ImagesIcon,
   PencilIcon,
   TrashIcon,
   UsersIcon,
@@ -26,6 +27,8 @@ import {
 import type { CommonAreaCardProps } from '@components/CommonAreaCard/CommonAreaCard.types'
 import { getCommonAreaColor } from '@utils/getCommonAreaColor'
 import { ScheduleRange } from '@components/ScheduleRange/ScheduleRange'
+import { useState } from 'react'
+import { Lightbox } from '@mantine/lightbox'
 export const CommonAreaCard = ({
   type,
   isActive,
@@ -41,9 +44,10 @@ export const CommonAreaCard = ({
   id,
   images,
 }: CommonAreaCardProps) => {
-  const color = getCommonAreaColor(type)
-  console.log('images', images)
+  const [opened, setOpened] = useState(false)
+  const [index, setIndex] = useState(0)
 
+  const color = getCommonAreaColor(type)
   return (
     <Card
       shadow="sm"
@@ -75,13 +79,21 @@ export const CommonAreaCard = ({
         </Group>
 
         {withActions && (
-          <Menu shadow="md" width={110} position="bottom-end">
+          <Menu shadow="md" width={140} position="bottom-end">
             <Menu.Target>
               <ActionIcon variant="subtle" color="gray">
                 <DotsThreeVerticalIcon size={24} weight="bold" />
               </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
+              {images && images.length > 0 && (
+                <Menu.Item
+                  leftSection={<ImagesIcon />}
+                  onClick={() => setOpened(true)}
+                >
+                  View Images
+                </Menu.Item>
+              )}
               <Menu.Item leftSection={<PencilIcon />} onClick={onEdit}>
                 Edit
               </Menu.Item>
@@ -135,6 +147,17 @@ export const CommonAreaCard = ({
           </Group>
         </Group>
       )}
+
+      <Lightbox
+        opened={opened}
+        onClose={() => setOpened(false)}
+        slides={images ?? []}
+        currentIndex={index}
+        onIndexChange={setIndex}
+        withThumbnails
+        closeOnClickOutside
+        loop
+      />
     </Card>
   )
 }

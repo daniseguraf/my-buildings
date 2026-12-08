@@ -92,6 +92,7 @@ export const CommonAreas = ({ commonAreas }: CommonAreasProps) => {
                 openTime,
                 closeTime,
                 daysAvailable,
+                images,
               } = commonArea
 
               return (
@@ -109,6 +110,11 @@ export const CommonAreas = ({ commonAreas }: CommonAreasProps) => {
                     onDelete={() => handleDeleteCommonArea(id)}
                     onEdit={() => handleEditCommonArea(commonArea)}
                     withActions
+                    images={
+                      images?.map(image => ({
+                        src: image.url,
+                      })) ?? []
+                    }
                   />
                 </Grid.Col>
               )
