@@ -1,6 +1,6 @@
 import type {
   CreateCommonAreaPayload,
-  UpdateCommonAreaDto,
+  UpdateCommonAreaPayload,
 } from '@features/buildings/types/commonAreas.types'
 import { api } from '@lib/axios'
 import type { CommonArea } from '@my-buildings/shared/index'
@@ -45,11 +45,16 @@ export const commonAreasService = {
 
   update: async (
     commonAreaId: number,
-    updateCommonAreaDto: UpdateCommonAreaDto
+    updatePayload: UpdateCommonAreaPayload
   ): Promise<CommonArea> => {
+    const { uploadedImages, ...commonArea } = updatePayload
+
+    const formData = buildCommonAreaFormData(commonArea, uploadedImages ?? [])
+
     const response = await api.patch(
       `/common-areas/${commonAreaId}`,
-      updateCommonAreaDto
+      formData,
+      multipartConfig
     )
 
     return response.data

@@ -9,6 +9,8 @@ import {
   Button,
   MultiSelect,
   Text,
+  SimpleGrid,
+  Image,
 } from '@mantine/core'
 import type {
   CommonAreaFormProps,
@@ -28,7 +30,7 @@ import { useParams } from 'react-router'
 import type { CommonAreas } from '@my-buildings/shared/index'
 import type {
   CreateCommonAreaPayload,
-  UpdateCommonAreaDto,
+  UpdateCommonAreaPayload,
 } from '@features/buildings/types/commonAreas.types'
 import { useUpdateCommonArea } from '@features/buildings/hooks/mutations/commonAreas/useUpdateCommonArea'
 import {
@@ -63,6 +65,8 @@ export const CommonAreaForm = ({
     ? dayjs.utc(commonArea?.closeTime).format('HH:mm')
     : undefined
 
+  const existingImageUrls = commonArea?.images?.map(image => image.url)
+
   const initialValues = {
     type: commonArea?.type ?? '',
     description: commonArea?.description ?? undefined,
@@ -82,6 +86,11 @@ export const CommonAreaForm = ({
     ) as FormValidateInput<CommonAreaFormValues>,
   })
 
+  const previewUrls =
+    form.values.uploadedImages && form.values.uploadedImages?.length > 0
+      ? form.values.uploadedImages.map(image => URL.createObjectURL(image))
+      : existingImageUrls
+
   const handleSubmit = () => {
     const errors = form.validate()
 
@@ -96,11 +105,7 @@ export const CommonAreaForm = ({
     }
   }
 
-  // console.log('form.values', form.values)
-
   const handleCreate = () => {
-    console.log('form.values', form.values)
-
     const createPayload = {
       ...form.values,
       type: form.values.type as CommonAreas,
@@ -119,7 +124,7 @@ export const CommonAreaForm = ({
   }
 
   const handleUpdate = () => {
-    const updateCommonAreaDto = {
+    const updatePayload = {
       ...form.values,
       type: form.values.type as CommonAreas,
       buildingId,
@@ -127,12 +132,12 @@ export const CommonAreaForm = ({
       closeTime: form.values.closeTime
         ? `${form.values.closeTime}:00`
         : undefined,
-    } as UpdateCommonAreaDto
+    } as UpdateCommonAreaPayload
 
     updateCommonArea(
       {
         commonAreaId: commonArea?.id ?? 0,
-        updateCommonAreaDto,
+        updatePayload,
       },
       {
         onSuccess: () => {
@@ -296,9 +301,11 @@ export const CommonAreaForm = ({
           </Group>
         </Dropzone>
 
-        {/* <SimpleGrid cols={{ base: 1, sm: 4 }} mt={preview ? 'xl' : 0}>
-          {preview}
-        </SimpleGrid> */}
+        <SimpleGrid cols={{ base: 1, sm: 4 }}>
+          {previewUrls?.map(image => (
+            <Image src={image} key={image} />
+          ))}
+        </SimpleGrid>
 
         <Group justify="flex-end" mt="xl">
           <Button

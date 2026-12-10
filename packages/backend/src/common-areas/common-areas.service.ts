@@ -69,24 +69,12 @@ export class CommonAreasService {
       orderBy: {
         id: 'desc',
       },
-      // include: {
-      //   images: {
-      //     where: { deletedAt: null },
-      //     select: { id: true, url: true, publicId: true },
-      //   },
-      // },
     })
   }
 
   async findOne(id: number) {
     return await this.prismaService.commonArea.findUnique({
       where: { id, deletedAt: null },
-      // include: {
-      //   images: {
-      //     where: { deletedAt: null },
-      //     select: { id: true, url: true, publicId: true },
-      //   },
-      // },
     })
   }
 

@@ -6,3 +6,7 @@ export type UpdateCommonAreaDto = components['schemas']['UpdateCommonAreaDto']
 export type CreateCommonAreaPayload = CreateCommonAreaDto & {
   uploadedImages?: File[]
 }
+
+export type UpdateCommonAreaPayload = UpdateCommonAreaDto & {
+  uploadedImages?: File[]
+}

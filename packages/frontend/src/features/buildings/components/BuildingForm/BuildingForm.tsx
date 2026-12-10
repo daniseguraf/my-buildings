@@ -165,7 +165,9 @@ export const BuildingForm = ({
 
   useEffect(() => {
     if (!form.values.uploadedImage) return
+
     const url = URL.createObjectURL(form.values.uploadedImage)
+
     return () => URL.revokeObjectURL(url)
   }, [form.values.uploadedImage])
 
